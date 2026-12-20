@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class FilmController extends Controller
@@ -12,6 +13,15 @@ class FilmController extends Controller
     public static function readFilms(): array {
         $films = Storage::json('/public/films.json');
         return $films;
+    }
+    /**
+     * List all films
+     */
+    public function listFilms()
+    {
+        $films = FilmController::readFilms();
+
+        return view('films.list', ["films" => $films, "title" => "Listado de todas las pelis"]);
     }
     /**
      * List films older than input year 
@@ -109,5 +119,43 @@ class FilmController extends Controller
         $films = FilmController::readFilms();
 
         return view('films.counter', ["count" => count($films), "title" => "Número total de pelis"]);
+    }
+    /**
+     * Check if a film name is already in films.json
+     * returns true if it exists, false if it does not exist
+     */
+    public function isFilm($name): bool
+    {
+        $films = FilmController::readFilms();
+
+        foreach ($films as $film) {
+            if (strtolower($film['name']) == strtolower($name))
+                return true;
+        }
+        return false;
+    }
+    /**
+     * Create a new film from the form and save it in films.json
+     * if the film already exists go to homepage showing the error
+     */
+    public function createFilm(Request $request)
+    {
+        if ($this->isFilm($request->input('name')))
+            return redirect('/')->with('error', 'La película ya existe');
+
+        $films = FilmController::readFilms();
+
+        $films[] = [
+            "name" => $request->input('name'),
+            "year" => (int) $request->input('year'),
+            "genre" => $request->input('genre'),
+            "country" => $request->input('country'),
+            "duration" => (int) $request->input('duration'),
+            "img_url" => $request->input('img_url')
+        ];
+
+        Storage::put('/public/films.json', json_encode($films, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+
+        return $this->listFilms();
     }
 }

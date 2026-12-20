@@ -1,10 +1,17 @@
+@extends('layouts.master')
+
+@section('header')
+    @parent
+@endsection
+
+@section('content')
 <h1>{{$title}}</h1>
 
 @if(empty($films))
     <FONT COLOR="red">No se ha encontrado ninguna película</FONT>
 @else
     <div align="center">
-    <table border="1">
+    <table class="table table-striped table-bordered">
         <tr>
             @foreach($films as $film)
                 @foreach(array_keys($film) as $key)
@@ -27,3 +34,8 @@
     </table>
 </div>
 @endif
+@endsection
+
+@section('footer')
+    @parent
+@endsection
